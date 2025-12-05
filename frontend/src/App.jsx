@@ -11,6 +11,7 @@ import ProtectedRoute from './routes/ProtectedRoutes';
 import Hospitals from './pages/adminPages/Hospitals';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import DoctorProtectedRoutes from './routes/DoctorProtectedRoutes';
 
 
 function App() {
@@ -29,8 +30,10 @@ function App() {
           </Route>
          </Route>
         {/* Route without layout */}
+        <Route element={<DoctorProtectedRoutes/>}>
         <Route element={<DoctorLayout />}>
           <Route path="/doctor/patients" element={<Patients />} />
+        </Route>
         </Route>
         
         <Route path="/" element={<Login />} />

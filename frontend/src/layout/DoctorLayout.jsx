@@ -9,9 +9,9 @@ const DoctorLayout = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/login");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("role");
+    navigate("/");
   };
 
   return (
@@ -44,7 +44,7 @@ const DoctorLayout = () => {
               </div>
               <div>
                 <p className="text-xs text-blue-600 font-medium">Welcome</p>
-                <p className="text-sm text-blue-900 font-bold">Dr. Smith</p>
+                <p className="text-sm text-blue-900 font-bold">Dr.</p>
               </div>
             </div>
 

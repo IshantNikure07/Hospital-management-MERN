@@ -6,7 +6,7 @@ const DoctorProtectedRoutes = () => {
   const role = sessionStorage.getItem("role");
 
   // ❌ Not logged in OR not a doctor
-  if (role !== "doctor" || !token ) {
+  if (!token || role !== "doctor") {
     return <Navigate to="/" replace />;
   }
 
