@@ -23,6 +23,7 @@ const addMedicine = async (req, res) => {
       });
 
       res.status(201).json({
+        success: true,
         message: "Medicine added successfully",
         medicine: {
           _id: medicine._id,
@@ -43,7 +44,12 @@ const addMedicine = async (req, res) => {
   const getAllMedicines = async (req, res) => {
     try {
       const medicines = await Medicine.find();
-      res.status(200).json(medicines);
+      res.status(200).json(
+        {
+          success: true,
+          medicines,
+        }
+        );
     } catch (error) {
       console.error("Error fetching medicines:", error);
       res.status(500).json({ message: "Server error", error: error.message });

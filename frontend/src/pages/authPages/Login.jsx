@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
+import useAdminLogin from "../../hooks/auth/useAdminLogin";
+import useDoctorLogin from "../../hooks/auth/useDoctorLogin";
 
 const roles = [
 	{ key: "admin", label: "Admin", subtitle: "Login as Administrator" },
@@ -8,6 +10,8 @@ const roles = [
 ];
 
 export default function Login() {
+	const { adminLogin, loading: adminLoading } = useAdminLogin();
+	const { doctorLogin, loading: doctorLoading } = useDoctorLogin();
 	const [role, setRole] = useState("admin");
 	const [showPassword, setShowPassword] = useState(false);
 
@@ -58,9 +62,13 @@ export default function Login() {
 					<Formik
 						initialValues={initialValues}
 						validationSchema={validationSchema}
-						onSubmit={(values) => {
-							// UI only, no backend logic
-						}}
+						 onSubmit={(values) => {
+							 if (role === "admin") {
+								 adminLogin(values.email, values.password);
+							 } else {
+								 doctorLogin(values.email, values.password);
+							 }
+						 }}
 					>
 						{({ values, errors, touched, handleChange, handleBlur }) => (
 							<Form className="w-full flex flex-col gap-5">
@@ -124,12 +132,13 @@ export default function Login() {
 								</div>
 
 								{/* Login Button */}
-								<button
-									type="submit"
-									className="w-full py-3 rounded-xl bg-linear-to-r from-blue-500 to-blue-700 text-white font-bold text-lg shadow-md hover:scale-105 transition-transform duration-150 focus:outline-none focus:ring-2 focus:ring-blue-300"
-								>
-									Login
-								</button>
+								 <button
+									 type="submit"
+									 className="w-full py-3 rounded-xl bg-linear-to-r from-blue-500 to-blue-700 text-white font-bold text-lg shadow-md hover:scale-105 transition-transform duration-150 focus:outline-none focus:ring-2 focus:ring-blue-300"
+									 disabled={adminLoading || doctorLoading}
+								 >
+									 {adminLoading || doctorLoading ? "Logging in..." : "Login"}
+								 </button>
 								
 							</Form>
 						)}

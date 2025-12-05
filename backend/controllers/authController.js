@@ -29,6 +29,7 @@ const doctorLogin = async (req, res) => {
     const token = generateToken(doctor._id, doctor.role);
 
     res.json({
+      success: true,
       message: "Login successful",
       token,
       user: {
@@ -63,6 +64,8 @@ const adminLogin = async (req, res) => {
     const token = generateToken(admin._id, admin.role);
 
     res.json({
+      success: true,
+      message: "Login successful",
       token,
       user: {
         id: admin._id,
@@ -94,6 +97,7 @@ const registerAdmin = async(req , res) =>{
       role,
     });
     res.status(201).json({
+      success: true,
       message: "Admin registered successfully",
       admin: {
         _id: admin._id,

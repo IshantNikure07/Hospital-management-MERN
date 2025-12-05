@@ -29,6 +29,7 @@ const addDoctor = async (req, res) => {
     });
 
     res.status(201).json({
+      success: true,
       message: "Doctor added successfully",
       doctor: {
         _id: doctor._id,
@@ -51,7 +52,12 @@ const addDoctor = async (req, res) => {
 const getAllDoctors = async (req, res) => {
   try {
     const doctors = await Doctor.find().select("-password");
-    res.status(200).json(doctors);
+    res.status(200).json(
+      {
+        success: true,
+        doctors,
+      }
+    );
   } catch (error) {
     console.error("Error fetching doctors:", error);
     res.status(500).json({ message: "Server error", error: error.message });

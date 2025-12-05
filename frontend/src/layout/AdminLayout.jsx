@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Outlet, Link, useLocation } from "react-router-dom";
 
 const sidebarLinks = [
-	{ label: "Dashboard", to: "/admin/dashboard", icon: "🏠" },
+	{ label: "Hospitals", to: "/admin/Hospitals", icon: "🏠" },
 	{ label: "Doctors", to: "/admin/doctors", icon: "👨‍⚕️" },
 	{ label: "Medicines", to: "/admin/medicines", icon: "🧑‍🤝‍🧑" },
 	{ label: "Patients", to: "/admin/patients", icon: "📅" },

@@ -7,20 +7,27 @@ import Medicines from './pages/adminPages/Medicines';
 import RegisterPatient from './pages/adminPages/RegisterPatient';
 import Patients from './pages/doctorPages/Patients';
 import DoctorLayout from './layout/DoctorLayout';
+import ProtectedRoute from './routes/ProtectedRoutes';
+import Hospitals from './pages/adminPages/Hospitals';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 
 function App() {
   return (
     <Router>
       {/* <ScrollToTop /> */}
+      <ToastContainer />
       <Routes>
         {/* Routes with layout */}
-        <Route element={<AdminLayout />}>
-          <Route path="/admin/dashboard" element={<Dashboard />} />
-          <Route path="/admin/doctors" element={<Doctors />} />
-          <Route path="/admin/medicines" element={<Medicines />} />
-          <Route path="/admin/patients" element={<RegisterPatient />} />
-        </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AdminLayout />}>
+            <Route path="/admin/Hospitals" element={<Hospitals />} />
+            <Route path="/admin/doctors" element={<Doctors />} />
+            <Route path="/admin/medicines" element={<Medicines />} />
+            <Route path="/admin/patients" element={<RegisterPatient />} />
+          </Route>
+         </Route>
         {/* Route without layout */}
         <Route element={<DoctorLayout />}>
           <Route path="/doctor/patients" element={<Patients />} />

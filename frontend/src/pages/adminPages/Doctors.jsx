@@ -1,6 +1,6 @@
 
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import Table from '@mui/material/Table';
@@ -12,25 +12,27 @@ import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
+import useDoctor from "../../hooks/doctors/useDoctor";
+import useHospital from "../../hooks/hospital/useHospital";
 
-const initialDoctors = [
-  {
-    name: "Dr. John Doe",
-    email: "john@example.com",
-    password: "********",
-    specialization: "Cardiology",
-    phone: "123-456-7890",
-    hospital: "City Hospital",
-  },
-  {
-    name: "Dr. Jane Smith",
-    email: "jane@example.com",
-    password: "********",
-    specialization: "Neurology",
-    phone: "987-654-3210",
-    hospital: "Metro Hospital",
-  },
-];
+// const initialDoctors = [
+//   {
+//     name: "Dr. John Doe",
+//     email: "john@example.com",
+//     password: "********",
+//     specialization: "Cardiology",
+//     phone: "123-456-7890",
+//     hospital: "City Hospital",
+//   },
+//   {
+//     name: "Dr. Jane Smith",
+//     email: "jane@example.com",
+//     password: "********",
+//     specialization: "Neurology",
+//     phone: "987-654-3210",
+//     hospital: "Metro Hospital",
+//   },
+// ];
 
 const validationSchema = Yup.object({
   name: Yup.string().required("Name is required"),
@@ -42,8 +44,21 @@ const validationSchema = Yup.object({
 });
 
 const Doctors = () =>  {
-  const [doctors, setDoctors] = useState(initialDoctors);
+  // const [doctors, setDoctors] = useState(initialDoctors);
+  const { doctors, loading, fetchAllDoctors, addDoctor } = useDoctor();
+  const { hospitals, fetchAllHospital } = useHospital();
   const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect (()=>{
+    fetchAllDoctors();
+    fetchAllHospital();
+  },[])
+
+  const handleSubmit = async (values, { resetForm }) => {
+    await addDoctor(values);
+    setModalOpen(false);
+    resetForm();
+  };
 
   return (
     <div className="p-2 sm:p-6 ">
@@ -71,18 +86,18 @@ const Doctors = () =>  {
             </TableRow>
           </TableHead>
           <TableBody>
-            {doctors.length === 0 ? (
+            {doctors?.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} align="center" sx={{ color: '#60a5fa', py: 4 }}>
                   No doctors found.
                 </TableCell>
               </TableRow>
             ) : (
-              doctors.map((doc, idx) => (
+              doctors?.map((doc, idx) => (
                 <TableRow key={idx} hover sx={{ borderColor: '#dbeafe' }}>
                   <TableCell>{doc.name}</TableCell>
                   <TableCell>{doc.email}</TableCell>
-                  <TableCell>{doc.password}</TableCell>
+                  <TableCell>*******</TableCell>
                   <TableCell>{doc.specialization}</TableCell>
                   <TableCell>{doc.phone}</TableCell>
                   <TableCell>{doc.hospital}</TableCell>
@@ -155,11 +170,7 @@ const Doctors = () =>  {
                 hospital: "",
               }}
               validationSchema={validationSchema}
-              onSubmit={(values, { resetForm }) => {
-                setDoctors([...doctors, { ...values, password: "********" }]);
-                setModalOpen(false);
-                resetForm();
-              }}
+              onSubmit={handleSubmit}
             >
               {({ errors, touched }) => (
                 <Form className="flex flex-col gap-3 sm:gap-4">
@@ -190,7 +201,12 @@ const Doctors = () =>  {
                   </div>
                   <div>
                     <label className="block text-blue-500 mb-1">Hospital Name</label>
-                    <Field name="hospital" className="w-full px-3 py-2 rounded-lg border border-blue-200 focus:ring-2 focus:ring-blue-300 outline-none text-sm" />
+                    <Field as="select" name="hospital" className="w-full px-3 py-2 rounded-lg border border-blue-200 focus:ring-2 focus:ring-blue-300 outline-none text-sm">
+                      <option value="">Select Hospital</option>
+                      {Array.isArray(hospitals) && hospitals.map((hosp, idx) => (
+                        <option key={idx} value={hosp.name}>{hosp.name}</option>
+                      ))}
+                    </Field>
                     <ErrorMessage name="hospital" component="div" className="text-xs text-red-500 mt-1" />
                   </div>
                   <button

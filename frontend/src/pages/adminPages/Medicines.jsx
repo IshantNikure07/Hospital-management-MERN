@@ -1,6 +1,7 @@
 
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import useMedicine from "../../hooks/medicine/useMedicine";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import Table from '@mui/material/Table';
@@ -31,13 +32,17 @@ const initialMedicines = [
 const validationSchema = Yup.object({
   name: Yup.string().required("Medicine Name is required"),
   genericName: Yup.string().required("Generic Name is required"),
-  strengthType: Yup.string().oneOf(["Tablet", "Syrup", "Injection"], "Select a valid type").required("Strength Type is required"),
+  strength: Yup.string().required("Strength is required"),
+  type: Yup.string().oneOf(["Tablet", "Syrup", "Injection"], "Select a valid type").required("Strength Type is required"),
   company: Yup.string().required("Company is required"),
 });
 
 const Medicines = () =>  {
-  const [medicines, setMedicines] = useState(initialMedicines);
+  const { medicines, loading, fetchAllMedicines, addMedicine } = useMedicine();
   const [modalOpen, setModalOpen] = useState(false);
+  useEffect(() => {
+    fetchAllMedicines();
+  }, []);
 
   return (
     <div className="p-2 sm:p-6 ">
@@ -58,7 +63,8 @@ const Medicines = () =>  {
             <TableRow sx={{ background: '#eff6ff' }}>
               <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Name</TableCell>
               <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Generic Name</TableCell>
-              <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Strength Type</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Strength </TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Type</TableCell>
               <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Company</TableCell>
             </TableRow>
           </TableHead>
@@ -74,7 +80,8 @@ const Medicines = () =>  {
                 <TableRow key={idx} hover sx={{ borderColor: '#dbeafe' }}>
                   <TableCell>{med.name}</TableCell>
                   <TableCell>{med.genericName}</TableCell>
-                  <TableCell>{med.strengthType}</TableCell>
+                  <TableCell>{med.strength}</TableCell>
+                  <TableCell>{med.type}</TableCell>
                   <TableCell>{med.company}</TableCell>
                 </TableRow>
               ))
@@ -101,8 +108,12 @@ const Medicines = () =>  {
                   <span className="text-gray-700 break-all">{med.genericName}</span>
                 </div>
                 <div className="flex">
-                  <span className="font-semibold text-blue-600 w-32">Strength Type:</span>
-                  <span className="text-gray-700">{med.strengthType}</span>
+                  <span className="font-semibold text-blue-600 w-32">Strength </span>
+                  <span className="text-gray-700">{med.strength}</span>
+                </div>
+                <div className="flex">
+                  <span className="font-semibold text-blue-600 w-32">Type:</span>
+                  <span className="text-gray-700">{med.type}</span>
                 </div>
                 <div className="flex">
                   <span className="font-semibold text-blue-600 w-32">Company:</span>
@@ -131,12 +142,13 @@ const Medicines = () =>  {
               initialValues={{
                 name: "",
                 genericName: "",
-                strengthType: "Tablet",
+                type: "Tablet",
+                strength: "",
                 company: "",
               }}
               validationSchema={validationSchema}
-              onSubmit={(values, { resetForm }) => {
-                setMedicines([...medicines, values]);
+              onSubmit={async (values, { resetForm }) => {
+                await addMedicine(values);
                 setModalOpen(false);
                 resetForm();
               }}
@@ -154,7 +166,14 @@ const Medicines = () =>  {
                     <ErrorMessage name="genericName" component="div" className="text-xs text-red-500 mt-1" />
                   </div>
                   <div>
-                    <label className="block text-blue-500 mb-1">Strength Type</label>
+                    <label className="block text-blue-500 mb-1">Strength</label>
+                    <Field name="strength" className="w-full px-3 py-2 rounded-lg border border-blue-200 focus:ring-2 focus:ring-blue-300 outline-none text-sm" />
+                    <ErrorMessage name="strength" component="div" className="text-xs text-red-500 mt-1" />
+                  </div>
+
+                  <div>
+
+                    <label className="block text-blue-500 mb-1">Type</label>
                     <Field as="select" name="strengthType" className="w-full px-3 py-2 rounded-lg border border-blue-200 focus:ring-2 focus:ring-blue-300 outline-none text-sm">
                       <option value="Tablet">Tablet</option>
                       <option value="Syrup">Syrup</option>
