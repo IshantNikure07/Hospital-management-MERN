@@ -1,19 +1,13 @@
 const Hospital = require("../models/hospital");
 
-// @desc    Add a new hospital
-// @route   POST /api/hospital/add
-// @access  Public (can be protected later)
 const addHospital = async (req, res) => {
     try {
       const { name, address, phone } = req.body;
-
-      // Check if hospital already exists
       const existingHospital = await Hospital.findOne({ name });
       if (existingHospital) {
         return res.status(400).json({ message: "Hospital already exists" });
       }
       
-      // Create new hospital
       const hospital = await Hospital.create({
         name,
         address,
@@ -35,9 +29,8 @@ const addHospital = async (req, res) => {
     }
   };
 
-// @desc    Get all hospitals
 // @route   GET /api/hospital/all
-// @access  Public
+
 const getAllHospitals = async (req, res) => {
     try {
       const hospitals = await Hospital.find();
@@ -48,9 +41,7 @@ const getAllHospitals = async (req, res) => {
     }
   };
   
-// @desc    Get hospital by ID
 // @route   GET /api/hospital/:id
-// @access  Public
 const getHospitalById = async (req, res) => {
     try {
         const hospital = await Hospital.findById(req.params.id);

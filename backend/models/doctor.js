@@ -6,32 +6,32 @@ const DoctorSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-
   email: {
     type: String,
     required: true,
     unique: true,
   },
-
   password: {
-    type: String, // manual or auto-generated
+    type: String,
     required: true,
   },
-
+  role: {
+    type: String,
+    enum: ['doctor'],
+    default: 'doctor'
+  },
   specialization: {
     type: String,
     required: true,
   },
-
   phone: {
     type: String,
     required: true,
-     trim: true,
+    trim: true,
     maxlength: 20,
     match: [/^\+?[0-9\- ]{7,20}$/, 'Invalid phone number']
   },
-
-  hospital: {   // ✅ String (for now) - Reference later on if needed.
+  hospital: {
     type: String,
     required: true,
   },

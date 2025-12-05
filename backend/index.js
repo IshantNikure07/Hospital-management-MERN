@@ -2,7 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/connectDB");
-// const adminRoutes = require("./routes/adminRoutes");
+const authRoutes = require("./routes/authRoutes");
 const doctorRoutes = require("./routes/doctorRoutes");
 const medicineRoutes = require("./routes/medicineRoutes");
 const hospitalRoutes = require("./routes/hospitalRoutes");
@@ -22,9 +22,8 @@ app.get("/", (req, res) => {
   res.send("Hospital Management Backend is Running...");
 });
 
-// ===== Routes (Baad me yahan add karenge) =====
-// app.use("/api/auth", require("./routes/authRoutes"));
-// app.use("/api/admin", adminRoutes);
+// ===== Routes =====
+app.use("/api/auth", authRoutes);
 app.use("/api/doctor", doctorRoutes);
 app.use("/api/medicine", medicineRoutes);
 app.use("/api/hospital", hospitalRoutes);
