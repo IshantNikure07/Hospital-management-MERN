@@ -1,12 +1,13 @@
 const Doctor = require("../models/doctor");
 const bcrypt = require("bcryptjs");
+const hospital = require("../models/hospital");
 
 // @desc    Add a new doctor
 // @route   POST /api/doctor/add
 // @access  Public (can be protected later)
 const addDoctor = async (req, res) => {
   try {
-    const { name, email, password, specialization, phone, hospitalId } = req.body;
+    const { name, email, password, specialization, phone, hospitalId , hospital } = req.body;
 
     // Check if doctor already exists
     const existingDoctor = await Doctor.findOne({ email });
@@ -26,6 +27,7 @@ const addDoctor = async (req, res) => {
       specialization,
       phone,
       hospitalId,
+      hospital,
     });
 
     res.status(201).json({
@@ -38,6 +40,7 @@ const addDoctor = async (req, res) => {
         specialization: doctor.specialization,
         phone: doctor.phone,
         hospitalId: doctor.hospitalId,
+        hospital: doctor.hospital,
       },
     });
   } catch (error) {

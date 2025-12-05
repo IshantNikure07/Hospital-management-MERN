@@ -13,6 +13,10 @@ router.post("/add", protect, adminOnly , addPatient);
 // GET /api/patient/all - Get all patients
 router.get("/all", protect, adminOnly, getAllPatients);
 
+router.get("/doctor/all",  getAllPatients);
+
+
+
 // GET /api/patient/:id - Get patient by ID
 router.get("/:id", protect, adminOnly, getPatientById);
 
