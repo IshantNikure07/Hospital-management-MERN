@@ -1,6 +1,6 @@
 
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import Table from '@mui/material/Table';
@@ -12,48 +12,11 @@ import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
+import usePatient from "../../hooks/patient/usePatient";
+import useHospital from "../../hooks/hospital/useHospital";
+import useDoctor from "../../hooks/doctors/useDoctor";
 
-const doctors = [
-  {
-    name: "Dr. John Doe",
-    email: "john@example.com",
-    password: "********",
-    specialization: "Cardiology",
-    phone: "123-456-7890",
-    hospital: "City Hospital",
-  },
-  {
-    name: "Dr. Jane Smith",
-    email: "jane@example.com",
-    password: "********",
-    specialization: "Neurology",
-    phone: "987-654-3210",
-    hospital: "Metro Hospital",
-  },
-];
-
-const patients = [
-  {
-    patientName: "John Doe",
-    age: 30,
-    gender: "Male",
-    phone: "123-456-7890",
-    address: "123 Main St, City",
-    doctor: "Dr. John Doe",
-    complaint: "Fever, Cough",
-    registrationDate: "2023-07-10",
-  },
-  {
-    patientName: "Jane Smith",
-    age: 25,
-    gender: "Female",
-    phone: "987-654-3210",
-    address: "456 Elm St, City",
-    doctor: "Dr. Jane Smith",
-    complaint: "Headache, Nausea",
-    registrationDate: "2023-07-10",
-  },
-];
+// ...existing code...
 
 const validationSchema = Yup.object({
     patientName: Yup.string().required("Patient Name is required"),
@@ -61,7 +24,8 @@ const validationSchema = Yup.object({
     gender: Yup.string().oneOf(["Male", "Female", "Other"], "Select a valid gender").required("Gender is required"),
     phone: Yup.string().required("Phone is required"),
     address: Yup.string().required("Address is required"),
-    doctor: Yup.string().required("Doctor is required"),
+    hospital: Yup.string().required("Hospital is required"),
+    doctorId: Yup.string().required("Doctor is required"),
     complaint: Yup.string().required("Complaint/Symptoms is required"),
   });
 
@@ -70,8 +34,17 @@ const validationSchema = Yup.object({
 
 const RegisterPatient = () =>  {
   const [modalOpen, setModalOpen] = useState(false);
-  const [patientsList, setPatientsList] = useState(patients);
+  const { patients, addPatient, fetchAllPatients, loading } = usePatient();
+  const { hospitals, fetchAllHospital } = useHospital();
+  const { doctors, fetchAllDoctors } = useDoctor();
+  const [selectedHospital, setSelectedHospital] = useState("");
   const today = new Date().toISOString().slice(0, 10);
+
+  useEffect(() => {
+    fetchAllPatients();
+    fetchAllHospital();
+    fetchAllDoctors();
+  }, []);
 
   return (
     <div className="p-2 sm:p-6 ">
@@ -101,23 +74,26 @@ const RegisterPatient = () =>  {
             </TableRow>
           </TableHead>
           <TableBody>
-            {patientsList.length === 0 ? (
+            {patients.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={8} align="center" sx={{ color: '#60a5fa', py: 4 }}>
                   No patients registered today.
                 </TableCell>
               </TableRow>
             ) : (
-              patientsList.map((pat, idx) => (
+              patients.map((pat, idx) => (
                 <TableRow key={idx} hover sx={{ borderColor: '#dbeafe' }}>
-                  <TableCell>{pat.patientName}</TableCell>
+                  <TableCell>{pat.name}</TableCell>
                   <TableCell>{pat.age}</TableCell>
                   <TableCell>{pat.gender}</TableCell>
                   <TableCell>{pat.phone}</TableCell>
                   <TableCell>{pat.address}</TableCell>
                   <TableCell>{pat.doctor}</TableCell>
                   <TableCell>{pat.complaint}</TableCell>
-                  <TableCell>{pat.registrationDate}</TableCell>
+                  <TableCell>
+  {new Date(pat.registeredAt).toLocaleDateString("en-GB")}
+</TableCell>
+
                 </TableRow>
               ))
             )}
@@ -127,15 +103,15 @@ const RegisterPatient = () =>  {
 
       {/* Mobile Card View - Hidden on desktop */}
       <div className="md:hidden space-y-4">
-        {patientsList.length === 0 ? (
+        {patients.length === 0 ? (
           <div className="bg-white/80 rounded-2xl shadow border border-blue-100 p-6 text-center text-blue-400">
             No patients registered today.
           </div>
         ) : (
-          patientsList.map((pat, idx) => (
+          patients.map((pat, idx) => (
             <div key={idx} className="bg-white/80 rounded-2xl shadow border border-blue-100 p-4 space-y-3">
               <div className="flex items-center justify-between border-b border-blue-100 pb-2">
-                <h3 className="font-bold text-blue-700 text-lg">{pat.patientName}</h3>
+                <h3 className="font-bold text-blue-700 text-lg">{pat.name}</h3>
                 <span className="text-xs text-blue-500 bg-blue-50 px-2 py-1 rounded">{pat.registrationDate}</span>
               </div>
               <div className="space-y-2 text-sm">
@@ -190,20 +166,34 @@ const RegisterPatient = () =>  {
                 gender: "",
                 phone: "",
                 address: "",
+                hospital: "",
+                doctorId: "",
                 doctor: "",
                 complaint: "",
               }}
               validationSchema={validationSchema}
-              onSubmit={(values, { resetForm }) => {
-                setPatientsList((prev) => [
-                  ...prev,
-                  { ...values, registrationDate: today },
-                ]);
+              onSubmit={async (values, { resetForm }) => {
+                // Find doctor name by id
+                const selectedDoc = Array.isArray(doctors) ? doctors.find(doc => doc._id === values.doctorId) : null;
+                const doctorName = selectedDoc ? selectedDoc.name : "";
+                await addPatient({
+                  name: values.patientName, // Backend expects 'name'
+                  age: values.age,
+                  gender: values.gender,
+                  phone: values.phone,
+                  address: values.address,
+                  hospital: values.hospital,
+                  doctorId: values.doctorId,
+                  doctor: doctorName,
+                  complaint: values.complaint,
+                  registeredAt: today
+                });
                 setModalOpen(false);
                 resetForm();
+                fetchAllPatients();
               }}
             >
-              {({ isSubmitting }) => (
+              {({ isSubmitting, values, setFieldValue }) => (
                 <Form className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="flex flex-col gap-4">
                     <div>
@@ -239,14 +229,37 @@ const RegisterPatient = () =>  {
                       <ErrorMessage name="address" component="div" className="text-xs text-red-500 mt-1" />
                     </div>
                     <div>
-                      <label className="block text-blue-500 mb-1">Doctor</label>
-                      <Field as="select" name="doctor" className="w-full px-3 py-2 rounded-lg border border-blue-200 focus:ring-2 focus:ring-blue-300 outline-none text-sm">
-                        <option value="">Select Doctor</option>
-                        {doctors.map((doc) => (
-                          <option key={doc.id} value={doc.name}>{doc.name}</option>
+                      <label className="block text-blue-500 mb-1">Hospital</label>
+                      <Field as="select" name="hospital" className="w-full px-3 py-2 rounded-lg border border-blue-200 focus:ring-2 focus:ring-blue-300 outline-none text-sm"
+                        onChange={e => {
+                          setFieldValue('hospital', e.target.value);
+                          setSelectedHospital(e.target.value);
+                          setFieldValue('doctor', '');
+                        }}
+                      >
+                        <option value="">Select Hospital</option>
+                        {Array.isArray(hospitals) && hospitals.map((hosp, idx) => (
+                          <option key={idx} value={hosp.name}>{hosp.name}</option>
                         ))}
                       </Field>
-                      <ErrorMessage name="doctor" component="div" className="text-xs text-red-500 mt-1" />
+                      <ErrorMessage name="hospital" component="div" className="text-xs text-red-500 mt-1" />
+                    </div>
+                    <div>
+                      <label className="block text-blue-500 mb-1">Doctor</label>
+                      <Field as="select" name="doctorId" className="w-full px-3 py-2 rounded-lg border border-blue-200 focus:ring-2 focus:ring-blue-300 outline-none text-sm"
+                        onChange={e => {
+                          setFieldValue('doctorId', e.target.value);
+                          // Set doctor name for display (optional, not sent to API directly)
+                          const selectedDoc = Array.isArray(doctors) ? doctors.find(doc => doc._id === e.target.value) : null;
+                          setFieldValue('doctor', selectedDoc ? selectedDoc.name : '');
+                        }}
+                      >
+                        <option value="">Select Doctor</option>
+                        {Array.isArray(doctors) && doctors.filter(doc => doc.hospital === values.hospital).map((doc, idx) => (
+                          <option key={doc._id || idx} value={doc._id}>{doc.name}</option>
+                        ))}
+                      </Field>
+                      <ErrorMessage name="doctorId" component="div" className="text-xs text-red-500 mt-1" />
                     </div>
                     <div>
                       <label className="block text-blue-500 mb-1">Complaint / Symptoms</label>

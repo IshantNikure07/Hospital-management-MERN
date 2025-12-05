@@ -24,7 +24,8 @@ const useAdminLogin = () => {
         setLoading(false);
         toast.success(res?.message);
         sessionStorage.setItem("token", res?.token);
-        navigate("/admin/dashboard");
+        sessionStorage.setItem("role", "admin" );
+        navigate("/admin/Hospitals");
       } else {
         toast.error(res?.message);
       }

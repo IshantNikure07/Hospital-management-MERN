@@ -3,6 +3,7 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import useAdminLogin from "../../hooks/auth/useAdminLogin";
 import useDoctorLogin from "../../hooks/auth/useDoctorLogin";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const roles = [
 	{ key: "admin", label: "Admin", subtitle: "Login as Administrator" },
@@ -121,9 +122,11 @@ export default function Login() {
 										aria-label={showPassword ? "Hide password" : "Show password"}
 									>
 										{showPassword ? (
-											<svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2" d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7zm9 3a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+											// <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2" d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7zm9 3a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+											<FaEye />
 										) : (
-											<svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2" d="M17.94 17.94A9.98 9.98 0 0 1 12 19c-5.5 0-9-7-9-7a17.6 17.6 0 0 1 3.07-4.28M9.88 9.88A3 3 0 0 1 14.12 14.12M3 3l18 18"/></svg>
+											<FaEyeSlash />
+											// <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" strokeWidth="2" d="M17.94 17.94A9.98 9.98 0 0 1 12 19c-5.5 0-9-7-9-7a17.6 17.6 0 0 1 3.07-4.28M9.88 9.88A3 3 0 0 1 14.12 14.12M3 3l18 18"/></svg>
 										)}
 									</button>
 									<ErrorMessage name="password">

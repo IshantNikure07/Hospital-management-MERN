@@ -8,10 +8,14 @@ const PatientSchema = new mongoose.Schema({
   phone: { type: String, required: true },
   complaint: { type: String, required: true },
   address: { type: String, required: true },
-  hospital: { type: String, required: true }, // tum string hi use kar rahe ho
-  doctor: {              // ✅ Assigned Doctor
+  hospital: { type: String, required: true },
+  doctorId: {            // ✅ Assigned Doctor
     type: mongoose.Schema.Types.ObjectId,
     ref: "Doctor",
+    required: true
+  },
+  doctor: {              // ✅ Assigned Doctor
+    type: String,
     required: true
   },
   registeredAt: {

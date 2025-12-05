@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Formik, Form, FieldArray } from "formik";
 import * as Yup from "yup";
 import Modal from '@mui/material/Modal';
@@ -10,25 +10,7 @@ import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 
-// Dummy data for today's patients
-const todayPatients = [
-  {
-    id: 1,
-    name: "Amit Kumar",
-    age: 32,
-    gender: "Male",
-    complaint: "Fever, headache",
-    registrationTime: "10:15 AM",
-  },
-  {
-    id: 2,
-    name: "Priya Singh",
-    age: 24,
-    gender: "Female",
-    complaint: "Cough, sore throat",
-    registrationTime: "11:05 AM",
-  },
-];
+import usePatient from "../../hooks/patient/usePatient";
 
 // Dummy medicines (pre-added by admin)
 const medicinesList = [
@@ -56,6 +38,11 @@ const Patients = () => {
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [prescriptionOpen, setPrescriptionOpen] = useState(false);
   const [prescriptions, setPrescriptions] = useState([]);
+  const { patients, fetchAllPatientsDoctor, loading } = usePatient();
+
+  useEffect(() => {
+    fetchAllPatientsDoctor();
+  }, []);
 
   // Open prescription modal for selected patient
   const handleOpenPrescription = (patient) => {
@@ -94,7 +81,7 @@ const Patients = () => {
         <div className="flex gap-4 mt-4">
           <div className="bg-linear-to-br from-blue-50 to-blue-100 rounded-xl p-4 flex-1 border border-blue-200 shadow-sm">
             <div className="text-blue-600 text-sm font-medium">Total Patients</div>
-            <div className="text-3xl font-bold text-blue-700 mt-1">{todayPatients.length}</div>
+            <div className="text-3xl font-bold text-blue-700 mt-1">{patients.length}</div>
           </div>
           <div className="bg-linear-to-br from-green-50 to-green-100 rounded-xl p-4 flex-1 border border-green-200 shadow-sm">
             <div className="text-green-600 text-sm font-medium">Prescriptions Given</div>
@@ -104,16 +91,16 @@ const Patients = () => {
       </div>
 
       {/* Patients Grid */}
-      {todayPatients.length === 0 ? (
+      {patients.length === 0 ? (
         <div className="bg-white/80 rounded-2xl shadow-lg border border-blue-100 p-12 text-center">
           <LocalHospitalIcon sx={{ fontSize: 64, color: '#93c5fd', mb: 2 }} />
           <p className="text-blue-400 text-lg">No patients registered today.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-          {todayPatients.map((pat) => (
+          {patients.map((pat) => (
             <div
-              key={pat.id}
+              key={pat._id || pat.id}
               className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg border border-blue-100 overflow-hidden hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
             >
               {/* Card Header */}
@@ -134,7 +121,7 @@ const Patients = () => {
                   </div>
                   <div className="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-medium flex items-center gap-1">
                     <AccessTimeIcon sx={{ fontSize: 16 }} />
-                    {pat.registrationTime}
+                   {new Date(pat.registeredAt).toLocaleDateString("en-IN")}
                   </div>
                 </div>
               </div>

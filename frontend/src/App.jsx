@@ -20,7 +20,7 @@ function App() {
       <ToastContainer />
       <Routes>
         {/* Routes with layout */}
-        <Route element={<ProtectedRoute />}>
+        <Route element={<ProtectedRoute  />}>
           <Route element={<AdminLayout />}>
             <Route path="/admin/Hospitals" element={<Hospitals />} />
             <Route path="/admin/doctors" element={<Doctors />} />

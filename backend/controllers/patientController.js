@@ -2,7 +2,7 @@ const Patient = require("../models/patient");
 
 const addPatient = async (req, res) => {
     try {
-        const { name, age, gender, complaint, phone, address, hospital, doctor } = req.body;
+        const { name, age, gender, complaint, phone, address, hospital, doctor , doctorId } = req.body;
         const existingPatient = await Patient.findOne({ name });
         if (existingPatient) {
           return res.status(400).json({ message: "Patient already exists" });
@@ -17,6 +17,7 @@ const addPatient = async (req, res) => {
           address,
           hospital,
           doctor,
+          doctorId,
         });
     
         res.status(201).json({
@@ -28,11 +29,12 @@ const addPatient = async (req, res) => {
             age: patient.age,
             gender: patient.gender,
             complaint: patient.complaint,
-
             phone: patient.phone,
             address: patient.address,
             hospital: patient.hospital,
             doctor: patient.doctor,
+            doctorId: patient.doctorId,
+            registeredAt: patient.registeredAt,
           },
         });
       }
@@ -78,5 +80,4 @@ const getPatientById = async (req, res) => {
     getAllPatients,
     getPatientById,
   };
-  
   

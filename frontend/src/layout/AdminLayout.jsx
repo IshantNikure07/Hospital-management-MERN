@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Outlet, Link, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const sidebarLinks = [
 	{ label: "Hospitals", to: "/admin/Hospitals", icon: "🏠" },
@@ -12,6 +13,12 @@ const sidebarLinks = [
 export default function AdminLayout() {
 	const [sidebarOpen, setSidebarOpen] = useState(false);
 	const location = useLocation();
+	const navigate = useNavigate();
+
+	const handleLogout = () => {
+		localStorage.removeItem("token");
+		navigate("/");
+	};
 
 	return (
 		<div className="w-full min-h-auto flex bg-linear-to-b  relative">
@@ -51,7 +58,7 @@ export default function AdminLayout() {
 					<span className="text-lg font-bold text-blue-700">Hospital Admin</span>
 					<div className="flex items-center gap-4">
 						<span className="hidden sm:inline text-blue-500 font-medium">Welcome, Admin</span>
-						<button className="bg-linear-to-r from-blue-500 to-blue-700 text-white px-4 py-2 rounded-xl font-semibold shadow hover:scale-105 transition-transform">Logout</button>
+						<button onClick={handleLogout} className="bg-linear-to-r from-blue-500 to-blue-700 text-white px-4 py-2 rounded-xl font-semibold shadow hover:scale-105 transition-transform">Logout</button>
 					</div>
 				</nav>
 

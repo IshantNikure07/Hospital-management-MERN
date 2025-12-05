@@ -1,14 +1,18 @@
-// src/routes/ProtectedRoute.jsx
+// src/routes/ProtectedRoutes.jsx
 import { Navigate, Outlet } from "react-router-dom";
 
-const ProtectedRoute = () => {
+const ProtectedRoutes = () => {
   const token = sessionStorage.getItem("token");
+  const role = sessionStorage.getItem("role");
 
-  if (!token) {
-    return <Navigate to="/" replace />; // Redirect to login if not authenticated
+  // ❌ Not logged in
+  if (!token || role !== "admin") {
+    return <Navigate to="/" replace />;
   }
 
+
+  // ✅ Authorized
   return <Outlet />;
 };
 
-export default ProtectedRoute;
+export default ProtectedRoutes;

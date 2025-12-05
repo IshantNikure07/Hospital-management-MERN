@@ -6,7 +6,7 @@ const bcrypt = require("bcryptjs");
 // @access  Public (can be protected later)
 const addDoctor = async (req, res) => {
   try {
-    const { name, email, password, specialization, phone, hospital } = req.body;
+    const { name, email, password, specialization, phone, hospitalId } = req.body;
 
     // Check if doctor already exists
     const existingDoctor = await Doctor.findOne({ email });
@@ -25,7 +25,7 @@ const addDoctor = async (req, res) => {
       password: hashedPassword,
       specialization,
       phone,
-      hospital,
+      hospitalId,
     });
 
     res.status(201).json({
@@ -37,7 +37,7 @@ const addDoctor = async (req, res) => {
         email: doctor.email,
         specialization: doctor.specialization,
         phone: doctor.phone,
-        hospital: doctor.hospital,
+        hospitalId: doctor.hospitalId,
       },
     });
   } catch (error) {
@@ -80,9 +80,22 @@ const getDoctorById = async (req, res) => {
   }
 };
 
+// Get all doctors by hospital ID
+const getDoctorsByHospital = async (req, res) => {
+  try {
+    const { hospitalId } = req.params;
+    const doctors = await Doctor.find({ hospitalId }).select("-password");
+    res.status(200).json({ success: true, doctors });
+  } catch (error) {
+    console.error("Error fetching doctors by hospital:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
 module.exports = {
   addDoctor,
   getAllDoctors,
   getDoctorById,
+  getDoctorsByHospital,
 };
 

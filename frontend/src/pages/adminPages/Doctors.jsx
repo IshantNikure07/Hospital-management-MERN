@@ -54,11 +54,31 @@ const Doctors = () =>  {
     fetchAllHospital();
   },[])
 
-  const handleSubmit = async (values, { resetForm }) => {
-    await addDoctor(values);
-    setModalOpen(false);
-    resetForm();
+const handleSubmit = async (values, { resetForm }) => {
+  // 1️⃣ Find selected hospital object by name
+  const selectedHospital = hospitals.find(
+    (hosp) => hosp.name === values.hospital
+  );
+
+  if (!selectedHospital) {
+    alert("Hospital not found");
+    return;
+  }
+
+  // 2️⃣ Build payload with BOTH name + id
+  const payload = {
+    ...values,               // name, email, password, specialization, phone
+    hospital: selectedHospital.name, // ✅ Hospital Name
+    hospitalId: selectedHospital._id // ✅ Hospital ObjectId
   };
+
+  // 3️⃣ Call API
+  await addDoctor(payload);
+
+  setModalOpen(false);
+  resetForm();
+};
+;
 
   return (
     <div className="p-2 sm:p-6 ">

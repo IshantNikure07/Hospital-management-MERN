@@ -31,8 +31,9 @@ const DoctorSchema = new mongoose.Schema({
     maxlength: 20,
     match: [/^\+?[0-9\- ]{7,20}$/, 'Invalid phone number']
   },
-  hospital: {
-    type: String,
+  hospitalId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Hospital",
     required: true,
   },
 }, { timestamps: true });

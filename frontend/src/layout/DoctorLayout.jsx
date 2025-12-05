@@ -16,18 +16,14 @@ const DoctorLayout = () => {
 
   return (
     <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-blue-50 flex flex-col relative">
-      {/* Background Decorative Elements */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-blue-200/20 rounded-full blur-3xl -z-10"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-green-200/20 rounded-full blur-3xl -z-10"></div>
 
-      {/* ===== Modern Navbar ===== */}
+     
       <nav className="w-full bg-white/80 backdrop-blur-md shadow-lg border-b border-blue-100 sticky top-0 z-50">
         <div className="max-w-[1560px] mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
           {/* Left - Logo & Title */}
           <div className="flex items-center gap-4">
-            {/* <div className="bg-linear-to-r from-blue-500 to-blue-700 p-3 rounded-xl shadow-lg hover:scale-105 transition-transform duration-200">
-              <LocalHospitalIcon sx={{ color: 'white', fontSize: 32 }} />
-            </div> */}
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-blue-700 flex items-center gap-2">
                 <MedicalServicesIcon sx={{ fontSize: 24, color: '#1d4ed8' }} />
@@ -76,7 +72,7 @@ const DoctorLayout = () => {
         </div>
       </main>
 
-      {/* ===== Beautiful Footer ===== */}
+      {/* =====Footer ===== */}
       <footer className="w-full bg-white/80 backdrop-blur-md border-t border-blue-100 shadow-lg mt-auto">
         <div className="max-w-[1560px] mx-auto px-4 sm:px-6 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">

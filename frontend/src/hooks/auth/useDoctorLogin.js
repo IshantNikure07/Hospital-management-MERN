@@ -22,7 +22,8 @@ const useDoctorLogin = () => {
         setLoading(false);
         toast.success(res?.message);
         sessionStorage.setItem("token", res?.token);
-        navigate("/doctor/dashboard");
+        sessionStorage.setItem("role", "doctor" );
+        navigate("/doctor/patients");
       } else {
         toast.error(res?.message);
       }
