@@ -12,6 +12,8 @@ import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import DeleteIcon from '@mui/icons-material/Delete';
 import useDoctor from "../../hooks/doctors/useDoctor";
 import useHospital from "../../hooks/hospital/useHospital";
 
@@ -43,42 +45,42 @@ const validationSchema = Yup.object({
   hospital: Yup.string().required("Hospital Name is required"),
 });
 
-const Doctors = () =>  {
+const Doctors = () => {
   // const [doctors, setDoctors] = useState(initialDoctors);
   const { doctors, loading, fetchAllDoctors, addDoctor } = useDoctor();
   const { hospitals, fetchAllHospital } = useHospital();
   const [modalOpen, setModalOpen] = useState(false);
 
-  useEffect (()=>{
+  useEffect(() => {
     fetchAllDoctors();
     fetchAllHospital();
-  },[])
+  }, [])
 
-const handleSubmit = async (values, { resetForm }) => {
-  // 1️⃣ Find selected hospital object by name
-  const selectedHospital = hospitals.find(
-    (hosp) => hosp.name === values.hospital
-  );
+  const handleSubmit = async (values, { resetForm }) => {
+    // 1️⃣ Find selected hospital object by name
+    const selectedHospital = hospitals.find(
+      (hosp) => hosp.name === values.hospital
+    );
 
-  if (!selectedHospital) {
-    alert("Hospital not found");
-    return;
-  }
+    if (!selectedHospital) {
+      alert("Hospital not found");
+      return;
+    }
 
-  // 2️⃣ Build payload with BOTH name + id
-  const payload = {
-    ...values,               // name, email, password, specialization, phone
-    hospital: selectedHospital.name, // ✅ Hospital Name
-    hospitalId: selectedHospital._id // ✅ Hospital ObjectId
+    // 2️⃣ Build payload with BOTH name + id
+    const payload = {
+      ...values,               // name, email, password, specialization, phone
+      hospital: selectedHospital.name, // ✅ Hospital Name
+      hospitalId: selectedHospital._id // ✅ Hospital ObjectId
+    };
+
+    // 3️⃣ Call API
+    await addDoctor(payload);
+
+    setModalOpen(false);
+    resetForm();
   };
-
-  // 3️⃣ Call API
-  await addDoctor(payload);
-
-  setModalOpen(false);
-  resetForm();
-};
-;
+  ;
 
   return (
     <div className="p-2 sm:p-6 ">
@@ -103,6 +105,7 @@ const handleSubmit = async (values, { resetForm }) => {
               <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Specialization</TableCell>
               <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Phone</TableCell>
               <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Hospital Name</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }} align="center">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -121,6 +124,14 @@ const handleSubmit = async (values, { resetForm }) => {
                   <TableCell>{doc.specialization}</TableCell>
                   <TableCell>{doc.phone}</TableCell>
                   <TableCell>{doc.hospital}</TableCell>
+                  <TableCell>
+                    <Button size="small" onClick={() => handleView(hosp)} sx={{ minWidth: 0, color: '#2563eb', mr: 1 }} title="View">
+                      <VisibilityIcon />
+                    </Button>
+                    <Button size="small" onClick={() => handleDelete(hosp)} sx={{ minWidth: 0, color: '#ef4444' }} title="Delete">
+                      <DeleteIcon />
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))
             )}
@@ -166,7 +177,7 @@ const handleSubmit = async (values, { resetForm }) => {
           ))
         )}
       </div>
-         
+
 
       {/* Modal for Add Doctor */}
       {modalOpen && (

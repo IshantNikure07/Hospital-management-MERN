@@ -12,6 +12,8 @@ import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import DeleteIcon from '@mui/icons-material/Delete';
 import usePatient from "../../hooks/patient/usePatient";
 import useHospital from "../../hooks/hospital/useHospital";
 import useDoctor from "../../hooks/doctors/useDoctor";
@@ -19,20 +21,20 @@ import useDoctor from "../../hooks/doctors/useDoctor";
 // ...existing code...
 
 const validationSchema = Yup.object({
-    patientName: Yup.string().required("Patient Name is required"),
-    age: Yup.number().min(1, "Age must be at least 1").required("Age is required"),
-    gender: Yup.string().oneOf(["Male", "Female", "Other"], "Select a valid gender").required("Gender is required"),
-    phone: Yup.string().required("Phone is required"),
-    address: Yup.string().required("Address is required"),
-    hospital: Yup.string().required("Hospital is required"),
-    doctorId: Yup.string().required("Doctor is required"),
-    complaint: Yup.string().required("Complaint/Symptoms is required"),
-  });
+  patientName: Yup.string().required("Patient Name is required"),
+  age: Yup.number().min(1, "Age must be at least 1").required("Age is required"),
+  gender: Yup.string().oneOf(["Male", "Female", "Other"], "Select a valid gender").required("Gender is required"),
+  phone: Yup.string().required("Phone is required"),
+  address: Yup.string().required("Address is required"),
+  hospital: Yup.string().required("Hospital is required"),
+  doctorId: Yup.string().required("Doctor is required"),
+  complaint: Yup.string().required("Complaint/Symptoms is required"),
+});
 
 
 
 
-const RegisterPatient = () =>  {
+const RegisterPatient = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const { patients, addPatient, fetchAllPatients, loading } = usePatient();
   const { hospitals, fetchAllHospital } = useHospital();
@@ -71,6 +73,7 @@ const RegisterPatient = () =>  {
               <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Doctor</TableCell>
               <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Complaint/Symptoms</TableCell>
               <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Registration Date</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }} align="center">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -91,8 +94,16 @@ const RegisterPatient = () =>  {
                   <TableCell>{pat.doctor}</TableCell>
                   <TableCell>{pat.complaint}</TableCell>
                   <TableCell>
-  {new Date(pat.registeredAt).toLocaleDateString("en-GB")}
-</TableCell>
+                    {new Date(pat.registeredAt).toLocaleDateString("en-GB")}
+                  </TableCell>
+                  <TableCell align="center">
+                    <Button size="small" onClick={() => handleView(hosp)} sx={{ minWidth: 0, color: '#2563eb', mr: 1 }} title="View">
+                      <VisibilityIcon />
+                    </Button>
+                    <Button size="small" onClick={() => handleDelete(hosp)} sx={{ minWidth: 0, color: '#ef4444' }} title="Delete">
+                      <DeleteIcon />
+                    </Button>
+                  </TableCell>
 
                 </TableRow>
               ))
@@ -144,9 +155,9 @@ const RegisterPatient = () =>  {
           ))
         )}
       </div>
-         
 
-      
+
+
       {/* Modal Form */}
       {modalOpen && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/30 px-2">
@@ -288,8 +299,8 @@ const RegisterPatient = () =>  {
       )}
 
       {/* Registered Patients Table */}
-      
-      
+
+
     </div>
   );
 }

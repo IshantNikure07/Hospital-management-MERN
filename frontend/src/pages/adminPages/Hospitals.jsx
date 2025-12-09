@@ -10,6 +10,8 @@ import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import DeleteIcon from '@mui/icons-material/Delete';
 import useHospital from "../../hooks/hospital/useHospital";
 
 // const initialHospitals = [
@@ -25,7 +27,18 @@ const validationSchema = Yup.object({
 
 export default function Hospitals() {
 	// const [hospitals, setHospitals] = useState(initialHospitals);
-    const { hospitals, loading, fetchAllHospital, addHospital } = useHospital();
+	const { hospitals, loading, fetchAllHospital, addHospital } = useHospital();
+	// Placeholder handlers for actions
+	const handleView = (hosp) => {
+		// Implement view logic (e.g., open modal or navigate)
+		alert(`View hospital: ${hosp.name}`);
+	};
+	const handleDelete = (hosp) => {
+		// Implement delete logic
+		if(window.confirm(`Delete hospital: ${hosp.name}?`)){
+			// Call delete function here
+		}
+	};
 	const [modalOpen, setModalOpen] = useState(false);
 
     useEffect(() => {
@@ -56,12 +69,13 @@ export default function Hospitals() {
 							<TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Name</TableCell>
 							<TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Address</TableCell>
 							<TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Phone</TableCell>
+							<TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }} align="center">Actions</TableCell>
 						</TableRow>
 					</TableHead>
 					<TableBody>
 						{hospitals?.length === 0 ? (
 							<TableRow>
-								<TableCell colSpan={3} align="center" sx={{ color: '#60a5fa', py: 4 }}>
+								<TableCell colSpan={4} align="center" sx={{ color: '#60a5fa', py: 4 }}>
 									No hospitals found.
 								</TableCell>
 							</TableRow>
@@ -71,6 +85,14 @@ export default function Hospitals() {
 									<TableCell>{hosp.name}</TableCell>
 									<TableCell>{hosp.address}</TableCell>
 									<TableCell>{hosp.phone}</TableCell>
+									<TableCell align="center">
+										<Button size="small" onClick={() => handleView(hosp)} sx={{ minWidth: 0, color: '#2563eb', mr: 1 }} title="View">
+											<VisibilityIcon />
+										</Button>
+										<Button size="small" onClick={() => handleDelete(hosp)} sx={{ minWidth: 0, color: '#ef4444' }} title="Delete">
+											<DeleteIcon />
+										</Button>
+									</TableCell>
 								</TableRow>
 							))
 						)}

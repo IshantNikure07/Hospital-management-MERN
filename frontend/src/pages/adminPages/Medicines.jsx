@@ -13,6 +13,8 @@ import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 const initialMedicines = [
   {
@@ -37,7 +39,7 @@ const validationSchema = Yup.object({
   company: Yup.string().required("Company is required"),
 });
 
-const Medicines = () =>  {
+const Medicines = () => {
   const { medicines, loading, fetchAllMedicines, addMedicine } = useMedicine();
   const [modalOpen, setModalOpen] = useState(false);
   useEffect(() => {
@@ -66,6 +68,8 @@ const Medicines = () =>  {
               <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Strength </TableCell>
               <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Type</TableCell>
               <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }}>Company</TableCell>
+                            <TableCell sx={{ fontWeight: 'bold', color: '#1d4ed8' }} align="center">Actions</TableCell>
+              
             </TableRow>
           </TableHead>
           <TableBody>
@@ -83,6 +87,14 @@ const Medicines = () =>  {
                   <TableCell>{med.strength}</TableCell>
                   <TableCell>{med.type}</TableCell>
                   <TableCell>{med.company}</TableCell>
+                  <TableCell align="center">
+                    <Button size="small" onClick={() => handleView(hosp)} sx={{ minWidth: 0, color: '#2563eb', mr: 1 }} title="View">
+                      <VisibilityIcon />
+                    </Button>
+                    <Button size="small" onClick={() => handleDelete(hosp)} sx={{ minWidth: 0, color: '#ef4444' }} title="Delete">
+                      <DeleteIcon />
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))
             )}
@@ -124,7 +136,7 @@ const Medicines = () =>  {
           ))
         )}
       </div>
-         
+
 
       {/* Modal for Add Medicine */}
       {modalOpen && (
